@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta property="og:title" content="❄ 暖白冰雪动效圣诞树 · 点开看烟花与520彩蛋" />
+  <meta property="og:description" content="全自动飘雪闪烁、烟花表白、恋爱盲盒与隐藏暗号，点顶部「定制」还能改成你的专属名字！" />
+  <title>暖白冰雪圣诞树 · 冬日童话表格</title>
+  <style>
+    :root {
+      --ui-bar: #ffffff;
+      --ui-border: #d9e2ec;
+      --ui-header: #eef3f8;
+      --ui-text: #334155;
+      --ui-accent: #c8465e;
+      --cell-size: 21px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: "Microsoft YaHei UI", "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(155deg, #e5eff9 0%, #f7f0e7 100%);
+      color: var(--ui-text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px 10px 24px;
+      user-select: none;
+    }
+
+    .sheet-window {
+      background: var(--ui-bar);
+      border: 1px solid var(--ui-border);
+      border-radius: 14px;
+      box-shadow: 0 20px 50px rgba(45, 70, 105, 0.14);
+      overflow: hidden;
+      width: fit-content;
+      max-width: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 14px;
+      background: linear-gradient(90deg, #faf7f2 0%, #f0f6fc 100%);
+      border-bottom: 1px solid var(--ui-border);
+    }
+
+    .file-title {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #2b3a4a;
+    }
+
+    .excel-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #21a366, #107c41);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: 0 2px 6px rgba(16, 124, 65, 0.25);
+    }
+
+    .status-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #ffe8ee;
+      color: var(--ui-accent);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--ui-accent);
+      animation: pulseDot 1.2s ease-in-out infinite;
+    }
+    .status-pill.paused .status-dot { animation: none; background: #94a3b8; }
+    .status-pill.paused { background: #e2e8f0; color: #64748b; }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.75); }
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn {
+      border: 1px solid #d5dfe9;
+      background: #ffffff;
+      color: #3b4b5e;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .btn:hover { background: #f5f9ff; border-color: #a9c4e0; }
+    .btn.active { background: #fff1f4; border-color: #f0a8b8; color: var(--ui-accent); }
+
+    .formula-bar {
+      display: flex;
+      align-items: center;
+      height: 28px;
+      background: #ffffff;
+      border-bottom: 1px solid var(--ui-border);
+      font-size: 11.5px;
+    }
+
+    .name-box {
+      width: 54px;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: #475569;
+      border-right: 1px solid var(--ui-border);
+      background: #f8fafc;
+      flex-shrink: 0;
+    }
+
+    .fx-label {
+      width: 30px;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-style: italic;
+      font-family: Georgia, serif;
+      color: #94a3b8;
+      border-right: 1px solid var(--ui-border);
+      flex-shrink: 0;
+    }
+
+    .formula-text {
+      flex: 1;
+      padding: 0 10px;
+      font-family: Consolas, "Courier New", monospace;
+      color: #334155;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .grid-wrap {
+      overflow-x: auto;
+      background: #f5ede2;
+      position: relative;
+    }
+
+    table.sheet {
+      border-collapse: collapse;
+      table-layout: fixed;
+      margin: 0 auto;
+    }
+
+    table.sheet th {
+      background: var(--ui-header);
+      color: #64748b;
+      font-size: 9px;
+      font-weight: 600;
+      border: 1px solid #d5dfe9;
+      text-align: center;
+      vertical-align: middle;
+      height: 18px;
+      width: var(--cell-size);
+    }
+
+    table.sheet th.row-hdr { width: 26px; height: var(--cell-size); }
+    table.sheet th.corner { width: 26px; height: 18px; background: #e2eaf3; }
+    .hide-headers th { display: none; }
+
+    table.sheet td {
+      width: var(--cell-size);
+      height: var(--cell-size);
+      text-align: center;
+      vertical-align: middle;
+      font-size: calc(var(--cell-size) * 0.58);
+      line-height: 1;
+      padding: 0;
+      position: relative;
+      cursor: cell;
+      transition: background-color 0.35s ease, color 0.35s ease, text-shadow 0.35s ease;
+    }
+
+    .show-gridlines td {
+      box-shadow: inset 0 0 0 0.5px rgba(148, 163, 184, 0.14);
+    }
+
+    td.selected {
+      outline: 2px solid #217346;
+      outline-offset: -2px;
+      z-index: 6;
+    }
+
+    td.light-on { font-weight: 700; }
+    td.star-core { font-size: calc(var(--cell-size) * 0.78); font-weight: 700; }
+    td.star-ray { font-size: calc(var(--cell-size) * 0.58); font-weight: 700; }
+    td.gift-cell { cursor: pointer; }
+    td.gift-cell:hover { filter: brightness(1.06); }
+
+    td.fw-char {
+      font-weight: 900;
+      font-size: calc(var(--cell-size) * 0.66);
+      z-index: 4;
+      animation: fwPop 0.34s cubic-bezier(0.22, 1.35, 0.36, 1);
+    }
+
+    td.fw-spark {
+      font-weight: 700;
+      font-size: calc(var(--cell-size) * 0.55);
+      z-index: 3;
+    }
+
+    @keyframes fwPop {
+      0%   { transform: scale(0.35); opacity: 0.25; }
+      70%  { transform: scale(1.22); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* Interactive Footer Panel inside the Spreadsheet Frame */
+    .footer-panel {
+      background: #f5ede2;
+      padding: 10px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      border-top: 1px solid #eadfce;
+    }
+
+    .footer-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .card-gacha {
+      flex: 2.3;
+      min-width: 220px;
+      background: #fff7ec;
+      color: #c8465e;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid #f0dfd0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+    .card-gacha:hover { background: #fff1df; }
+
+    .card-heart {
+      flex: 1;
+      min-width: 140px;
+      background: #ffe8ee;
+      color: #d6335c;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid #f8cdd8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      transition: all 0.25s ease;
+    }
+
+    .unlocked .card-gacha,
+    .unlocked .card-heart {
+      background: linear-gradient(135deg, #e11d48, #f43f5e);
+      color: #ffffff;
+      border-color: #fb7185;
+      box-shadow: 0 4px 16px rgba(225, 29, 72, 0.28);
+    }
+
+    .card-wish {
+      flex: 1.5;
+      min-width: 200px;
+      background: #fbf4ea;
+      color: #7d5b46;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid #eadfce;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .card-wish:hover { background: #f6eadb; }
+
+    .secret-box {
+      flex: 1.25;
+      min-width: 210px;
+      background: #efe4d6;
+      border-radius: 8px;
+      border: 1px solid #e2d3bf;
+      padding: 5px 8px 5px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #6b4e3d;
+    }
+
+    .secret-input {
+      width: 68px;
+      height: 28px;
+      border: 1.5px solid #e2c5b0;
+      border-radius: 6px;
+      background: #ffffff;
+      color: #c8465e;
+      font-size: 13px;
+      font-weight: 800;
+      text-align: center;
+      outline: none;
+      transition: all 0.2s;
+    }
+    .secret-input:focus {
+      border-color: #e11d48;
+      box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.14);
+    }
+
+    .sheet-tabs {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      height: 28px;
+      background: #eef3f8;
+      border-top: 1px solid var(--ui-border);
+      font-size: 11px;
+    }
+
+    .tab {
+      padding: 4px 12px;
+      background: #ffffff;
+      color: #107c41;
+      font-weight: 700;
+      border: 1px solid var(--ui-border);
+      border-bottom: none;
+      border-radius: 6px 6px 0 0;
+      box-shadow: 0 -2px 0 #107c41 inset;
+    }
+
+    .tab-hint { color: #64748b; }
+
+    .float-heart {
+      position: fixed;
+      pointer-events: none;
+      font-size: 18px;
+      color: #e85575;
+      z-index: 999;
+      animation: floatUp 1.4s ease-out forwards;
+      text-shadow: 0 2px 8px rgba(232, 85, 117, 0.35);
+    }
+
+    @keyframes floatUp {
+      0%   { opacity: 1; transform: translate(-50%, 0) scale(0.7); }
+      30%  { opacity: 1; transform: translate(-50%, -26px) scale(1.25); }
+      100% { opacity: 0; transform: translate(-50%, -92px) scale(0.95); }
+    }
+
+    /* Customize Modal for Friends Sharing on Moments */
+    .modal-mask {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 16px;
+    }
+    .modal-mask.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 390px;
+      background: #fffdf9;
+      border-radius: 16px;
+      border: 1px solid #eadfce;
+      box-shadow: 0 24px 60px rgba(30, 41, 59, 0.25);
+      padding: 18px 18px 16px;
+      color: #4a3f38;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .modal-title { font-size: 15px; font-weight: 800; color: #c8465e; }
+    .modal-close {
+      border: none; background: #f3eae0; color: #6b4e3d;
+      width: 26px; height: 26px; border-radius: 50%; cursor: pointer;
+      font-size: 14px; font-weight: 700;
+    }
+
+    .field { margin-bottom: 11px; }
+    .field label {
+      display: block; font-size: 12px; font-weight: 700;
+      color: #6b4e3d; margin-bottom: 4px;
+    }
+    .field input, .field textarea {
+      width: 100%;
+      border: 1.5px solid #e5d6c5;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-family: inherit;
+      color: #334155;
+      background: #ffffff;
+      outline: none;
+    }
+    .field input:focus, .field textarea:focus {
+      border-color: #e11d48;
+      box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.12);
+    }
+    .field textarea { resize: vertical; min-height: 58px; }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .btn-primary {
+      flex: 1;
+      border: none;
+      background: linear-gradient(135deg, #e11d48, #f43f5e);
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 9px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .btn-soft {
+      flex: 1;
+      border: 1px solid #e5d6c5;
+      background: #f8f1e8;
+      color: #6b4e3d;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 9px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(30, 41, 59, 0.9);
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 1200;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Mobile-First Responsive Fit: all 37 cols fit cleanly on phone screens! */
+    @media (max-width: 820px) {
+      :root { --cell-size: calc((100vw - 14px) / 37); }
+      body { padding: 6px 4px 16px; }
+      .sheet-window { width: 100%; border-radius: 10px; }
+      .toolbar { padding: 8px 10px; gap: 6px; }
+      .file-title { font-size: 12.5px; }
+      .btn { font-size: 11px; padding: 4px 8px; }
+      .formula-bar { height: 24px; font-size: 10.5px; }
+      .card-gacha, .card-heart { font-size: 12px; padding: 8px 10px; }
+      .card-wish, .secret-box { font-size: 11.5px; }
+      .tab-hint { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sheet-window" id="sheetWindow">
+    <div class="toolbar">
+      <div class="file-title">
+        <span class="excel-badge">X</span>
+        <span>动效圣诞树_暖白冰雪版.xlsx</span>
+        <span class="status-pill" id="statusPill">
+          <span class="status-dot"></span>
+          <span id="statusText">自动播放中</span>
+        </span>
+      </div>
+      <div class="controls">
+        <button class="btn active" id="btnPlay">⏸ 暂停</button>
+        <button class="btn active" id="btnFirework">🎆 放烟花</button>
+        <button class="btn active" id="btnCustomize">✏️ 定制</button>
+        <button class="btn" id="btnMusic">🎵 八音盒</button>
+        <button class="btn" id="btnHeaders">▦ 行列号</button>
+      </div>
+    </div>
+
+    <div class="formula-bar">
+      <div class="name-box" id="nameBox">S4</div>
+      <div class="fx-label">fx</div>
+      <div class="formula-text" id="formulaText">=RANDBETWEEN(1,4)  /* 顶星呼吸 · 烟花与飘雪全自动播放中 */</div>
+    </div>
+
+    <div class="grid-wrap">
+      <table class="sheet show-gridlines" id="sheetTable"></table>
+    </div>
+
+    <div class="footer-panel" id="footerPanel">
+      <div class="footer-row">
+        <div class="card-gacha" id="cardGacha" title="点击立刻抽一张新盲盒">🎁 今日盲盒：【冬日暖手拥抱券 ×1】立刻找我兑现 ♥</div>
+        <div class="card-heart" id="cardHeart">💘 心动指数：100%  ♥♥♥</div>
+      </div>
+      <div class="footer-row">
+        <div class="card-wish" id="cardWish" title="点击换一支圣诞许愿签">🌠 圣诞许愿签：点礼物盒或盲盒抽惊喜，烟花自动绽放 ✦</div>
+        <div class="secret-box">
+          <span id="secretLabel">🔐 隐藏暗号（输 520 解锁）</span>
+          <input type="text" inputmode="numeric" maxlength="8" class="secret-input" id="secretInput" placeholder="?" />
+        </div>
+      </div>
+    </div>
+
+    <div class="sheet-tabs">
+      <div class="tab">❄ 暖白冰雪圣诞树</div>
+      <div class="tab-hint">💡 点顶部「✏️ 定制」可改成你的名字与暗号，一键生成专属分享链接</div>
+    </div>
+  </div>
+
+  <!-- Customize Modal -->
+  <div class="modal-mask" id="customModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-title">✏️ 定制我的专属圣诞树</div>
+        <button class="modal-close" id="btnCloseModal">×</button>
+      </div>
+      <div class="field">
+        <label>🎆 星空烟花文字（1–5 个字）</label>
+        <input type="text" id="cfgFwText" maxlength="5" placeholder="例如：京京我爱你" />
+      </div>
+      <div class="field">
+        <label>🔐 隐藏彩蛋暗号（数字或短词）</label>
+        <input type="text" id="cfgCode" maxlength="8" placeholder="例如：520" />
+      </div>
+      <div class="field">
+        <label>💌 输入暗号后解锁的隐藏情话 / 祝福</label>
+        <textarea id="cfgMsg" maxlength="60" placeholder="写下想送给 TA 的一句话..."></textarea>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-primary" id="btnApplyCfg">✨ 立刻生效</button>
+        <button class="btn-soft" id="btnCopyShare">🔗 复制专属链接</button>
+      </div>
+      <div class="modal-actions" style="margin-top:6px;">
+        <button class="btn-soft" id="btnDownloadHtml">💾 导出我的定制版网页</button>
+      </div>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const NUM_COLS = 37;
+    const NUM_ROWS = 36;
+    const CENTER = 19;
+
+    function colLetter(c) {
+      let s = "";
+      while (c > 0) {
+        const m = (c - 1) % 26;
+        s = String.fromCharCode(65 + m) + s;
+        c = Math.floor((c - 1) / 26);
+      }
+      return s;
+    }
+
+    const treeRows = {
+      6: 0, 7: 1, 8: 2, 9: 3,
+      10: 2, 11: 3, 12: 4, 13: 5,
+      14: 4, 15: 5, 16: 6, 17: 7, 18: 8,
+      19: 6, 20: 7, 21: 8, 22: 9, 23: 10,
+      24: 8, 25: 9, 26: 10, 27: 11, 28: 12
+    };
+    const tierBottoms = new Set([9, 13, 18, 23, 28]);
+
+    const model = {};
+    const treeSet = new Set();
+    const lightList = [];
+    const starList = [];
+
+    // 1. Background sky, distant snowy hills, foreground snow
+    for (let r = 1; r <= NUM_ROWS; r++) {
+      for (let c = 1; c <= NUM_COLS; c++) {
+        let bg = "#C5DAF0";
+        if (r <= 10) bg = "#C5DAF0";
+        else if (r <= 19) bg = "#D4E5F6";
+        else if (r <= 24) bg = "#E2EEFA";
+        else if (r <= 26) bg = (c <= 8 || c >= 30) ? "#EEF5FC" : "#E2EEFA";
+        else if (r <= 30) bg = "#E6F1FB";
+        else if (r === 31) bg = Math.abs(c - CENTER) <= 14 ? "#F5F9FD" : "#EEF5FC";
+        else if (r === 32) bg = "#F8FBFE";
+        else if (r <= 35) bg = "#FFFDF9";
+        else bg = "#F5EFE6";
+        model[`${r},${c}`] = { r, c, bg, fg: bg, text: "", kind: "bg", formula: "" };
+      }
+    }
+
+    function setCell(r, c, props) {
+      const prev = model[`${r},${c}`] || { bg: "#D4E5F6" };
+      model[`${r},${c}`] = Object.assign({ r, c, bg: prev.bg, fg: prev.bg, text: "", kind: "scenery", formula: "" }, props);
+    }
+
+    // 2. Crescent Moon & Halo
+    [[3,6],[3,7],[4,5],[5,4],[6,4],[7,5],[8,6],[8,7],[4,8],[7,8]].forEach(([r, c]) => {
+      setCell(r, c, { bg: "#DCEAF8", fg: "#DCEAF8", kind: "moon_halo" });
+    });
+    [[4,6,"#FFF6D6"],[4,7,"#FDE08D"],[5,5,"#FFF6D6"],[5,6,"#FFFDF0"],[6,5,"#FFF6D6"],[6,6,"#FFFDF0"],[7,6,"#FFF6D6"],[7,7,"#FDE08D"]].forEach(([r, c, bg]) => {
+      setCell(r, c, { bg, fg: bg, kind: "moon", formula: '="☾ 暖金弯月"' });
+    });
+
+    // 3. Flocked 5-Tier Tree
+    for (let r = 6; r <= 28; r++) {
+      const hw = treeRows[r];
+      const isBottom = tierBottoms.has(r);
+      for (let dc = -hw; dc <= hw; dc++) {
+        const c = CENTER + dc;
+        const absDc = Math.abs(dc);
+        treeSet.add(`${r},${c}`);
+        if (absDc === hw) {
+          setCell(r, c, { bg: "#FFFDF8", fg: "#FFFDF8", kind: "snow_tip", formula: '="❄ 枝梢积雪"' });
+        } else if (isBottom) {
+          const bg = c % 2 === 0 ? "#F4F8FB" : "#D6E6E5";
+          setCell(r, c, { bg, fg: bg, kind: "tree" });
+        } else {
+          let bg = "#BAD3D1";
+          if (dc >= -1 && dc <= Math.floor(hw * 0.45)) bg = "#DCEAE8";
+          else if (absDc >= hw - 1) bg = "#9EBAB9";
+          setCell(r, c, { bg, fg: bg, kind: "tree" });
+        }
+      }
+    }
+
+    // 4. Champagne Garland
+    [
+      [9,18],[9,19],[9,20],
+      [12,16],[12,17],[13,18],[13,19],[13,20],[12,21],
+      [16,14],[17,15],[17,16],[18,17],[18,18],[17,19],[17,20],[16,21],[16,22],
+      [21,12],[22,13],[22,14],[23,15],[23,16],[22,17],[22,18],[21,19],[21,20],[20,21],[20,22],[20,23],
+      [26,10],[27,11],[27,12],[27,13],[26,14],[26,15],[25,16],[25,17],[25,18],[25,19],[26,20],[26,21],[26,22],[25,23],[25,24],[25,25],[24,26]
+    ].forEach(([r, c]) => {
+      if (model[`${r},${c}`]?.kind === "tree") {
+        setCell(r, c, { bg: "#EFE3C8", fg: "#D49B35", text: "·", kind: "garland", formula: '="香槟金彩带"' });
+      }
+    });
+
+    // 5. Pulsing Top Star
+    [[3,19],[4,18],[4,20],[5,19]].forEach(([r, c]) => {
+      setCell(r, c, { bg: "#FFF6D6", fg: "#F0A824", text: "✦", kind: "star_ray", formula: "=RANDBETWEEN(1,4)" });
+      starList.push(model[`${r},${c}`]);
+    });
+    setCell(4, 19, { bg: "#FFEBA8", fg: "#E69500", text: "★", kind: "star_core", formula: "=RANDBETWEEN(1,4)" });
+    starList.push(model["4,19"]);
+
+    // 6. Fairy Lights
+    for (let r = 7; r <= 27; r++) {
+      const hw = treeRows[r];
+      for (let dc = -(hw - 1); dc <= hw - 1; dc++) {
+        const c = CENTER + dc;
+        const m = model[`${r},${c}`];
+        if (!m || m.kind !== "tree") continue;
+        if ((((r + c) % 3 === 0) || (r % 4 === 0 && c % 4 === 0)) && (((r + c) % 2 === 1) || (r % 4 === 0 && c % 4 === 0))) {
+          const sym = (r + c) % 5 === 0 ? "✦" : "●";
+          setCell(r, c, { bg: m.bg, baseBg: m.bg, fg: "#A6C2C0", text: sym, kind: "light", formula: "=RANDBETWEEN(1,10)" });
+          lightList.push(model[`${r},${c}`]);
+        }
+      }
+    }
+
+    // 7. Tree Trunk
+    for (let r = 29; r <= 32; r++) {
+      setCell(r, 18, { bg: "#A67B5B", fg: "#A67B5B", kind: "trunk" });
+      setCell(r, 19, { bg: "#C29A78", fg: "#C29A78", kind: "trunk" });
+      setCell(r, 20, { bg: "#8F6648", fg: "#8F6648", kind: "trunk" });
+    }
+
+    // 8a. Left Hillside: Baby Snow Pine + Glowing Vintage Streetlamp
+    setCell(19, 4, { bg: "#FFFDF8" });
+    setCell(20, 3, { bg: "#FFFDF8" }); setCell(20, 4, { bg: "#BAD3D1" }); setCell(20, 5, { bg: "#FFFDF8" });
+    setCell(21, 2, { bg: "#FFFDF8" }); setCell(21, 3, { bg: "#9EBAB9" }); setCell(21, 4, { bg: "#DCEAE8" }); setCell(21, 5, { bg: "#BAD3D1" }); setCell(21, 6, { bg: "#FFFDF8" });
+    setCell(22, 2, { bg: "#9EBAB9" }); setCell(22, 3, { bg: "#BAD3D1" }); setCell(22, 4, { bg: "#DCEAE8", fg: "#E69B00", text: "●" }); setCell(22, 5, { bg: "#BAD3D1" }); setCell(22, 6, { bg: "#9EBAB9" });
+    setCell(23, 4, { bg: "#A67B5B" });
+
+    setCell(21, 8, { bg: "#64748B" });
+    setCell(22, 8, { bg: "#FFF2BF", fg: "#F59E0B", text: "✦", kind: "lamp_glow", formula: "=RANDBETWEEN(1,2)" });
+    setCell(23, 8, { fg: "#64748B", text: "│" });
+    setCell(24, 8, { fg: "#64748B", text: "│" });
+    setCell(25, 8, { bg: "#64748B" });
+
+    // 8b. Right Hillside: Cozy Snow-Roofed Nordic Cabin + Chimney Smoke + Flickering Hearth Window
+    setCell(16, 36, { fg: "#FFFFFF", text: "°", kind: "smoke", formula: '="☁ 袅袅炊烟"' });
+    setCell(17, 35, { fg: "#FFFFFF", text: "·", kind: "smoke", formula: '="☁ 袅袅炊烟"' });
+    setCell(18, 35, { fg: "#FFFDF9", text: "°", kind: "smoke", formula: '="☁ 袅袅炊烟"' });
+    setCell(19, 35, { bg: "#9E5A4B" });
+    setCell(19, 33, { bg: "#FFFDF9" }); setCell(19, 34, { bg: "#FFFDF9" });
+    setCell(20, 32, { bg: "#FFFDF9" }); setCell(20, 33, { bg: "#D96B78" }); setCell(20, 34, { bg: "#D96B78" }); setCell(20, 35, { bg: "#FFFDF9" });
+    setCell(21, 31, { bg: "#FFFDF9" }); setCell(21, 32, { bg: "#C85565" }); setCell(21, 33, { bg: "#D96B78" }); setCell(21, 34, { bg: "#D96B78" }); setCell(21, 35, { bg: "#C85565" }); setCell(21, 36, { bg: "#FFFDF9" });
+    for (let cr = 22; cr <= 24; cr++) {
+      for (let cc = 32; cc <= 35; cc++) {
+        const wbg = (cc === 32 || cc === 35) ? "#B8845A" : "#CCA07A";
+        setCell(cr, cc, { bg: wbg, formula: '="🏡 冬日暖光小木屋"' });
+      }
+    }
+    setCell(22, 33, { bg: "#FFE699", fg: "#D97706", text: "┼", kind: "cabin_win", formula: "=RANDBETWEEN(1,2)" });
+    setCell(23, 34, { bg: "#8A5A3B", fg: "#52B788", text: "●" });
+    setCell(24, 34, { bg: "#7A4D31" });
+
+    // 9. Gift Boxes
+    function addGift(r1, c1, r2, c2, boxColor, ribbonColor, wish) {
+      const midC = Math.floor((c1 + c2) / 2);
+      const midR = Math.floor((r1 + r2) / 2);
+      for (let r = r1; r <= r2; r++) {
+        for (let c = c1; c <= c2; c++) {
+          const bg = (c === midC || r === midR) ? ribbonColor : boxColor;
+          setCell(r, c, { bg, fg: bg, kind: "gift", formula: `="${wish}"`, wish });
+        }
+      }
+      setCell(r1 - 1, midC, { fg: ribbonColor, text: "🎀", kind: "gift", formula: `="${wish}"`, wish });
+    }
+    addGift(31, 10, 33, 12, "#E87A90", "#FFE082", "🎁 拆开礼物：平安喜乐，万事胜意 ♥");
+    addGift(32, 14, 34, 16, "#F5E6D3", "#D9536F", "🎁 拆开礼物：每天都被温柔与偏爱包围 ♥");
+    addGift(31, 22, 33, 24, "#E6BC73", "#FFFDF9", "🎁 拆开礼物：闪闪发光，永远开心 ♥");
+    addGift(32, 26, 34, 28, "#8AC4EB", "#F497B6", "🎁 拆开礼物：京京我爱你，圣诞快乐 ♥");
+
+    // 10. Blinking Scarf Snowman (left) & Red-Nosed Rudolph (right)
+    setCell(27, 4, { bg: "#6B4E3D" }); setCell(27, 5, { bg: "#6B4E3D" });
+    setCell(28, 3, { bg: "#8C654F" }); setCell(28, 4, { bg: "#E87A90" }); setCell(28, 5, { bg: "#E87A90" }); setCell(28, 6, { bg: "#8C654F" });
+    setCell(29, 4, { bg: "#FFFFFF", fg: "#3B302A", text: "•", kind: "snowman_eye", formula: '=IF($A$1=3,"-","•")' });
+    setCell(29, 5, { bg: "#FFFFFF", fg: "#3B302A", text: "•", kind: "snowman_eye", formula: '=IF($A$1=3,"-","•")' });
+    setCell(30, 4, { bg: "#FFF9F2", fg: "#F08C4B", text: "▸" });
+    setCell(30, 5, { bg: "#FFF9F2", fg: "#E87A90", text: "◡" });
+    setCell(31, 3, { bg: "#E04F5F" }); setCell(31, 4, { bg: "#E04F5F", fg: "#FFE082", text: "═" }); setCell(31, 5, { bg: "#E04F5F", fg: "#FFE082", text: "═" }); setCell(31, 6, { bg: "#C83E4D" });
+    for (let sr = 32; sr <= 34; sr++) {
+      for (let sc = 3; sc <= 6; sc++) {
+        setCell(sr, sc, { bg: (sc === 3 || sc === 6) ? "#EDF4FA" : "#FFFFFF" });
+      }
+    }
+    setCell(32, 4, { bg: "#FFFFFF", fg: "#6B4E3D", text: "•" });
+    setCell(33, 4, { bg: "#FFFFFF", fg: "#6B4E3D", text: "•" });
+    setCell(32, 6, { bg: "#E04F5F" });
+    setCell(28, 7, { fg: "#E85575", text: "♥", kind: "snowman_bub", formula: '=IF($A$1<=3,"♥","❄")' });
+
+    setCell(28, 32, { fg: "#8A5A3B", text: "Y" }); setCell(28, 34, { fg: "#8A5A3B", text: "Y" });
+    setCell(29, 32, { bg: "#C68B59", fg: "#3B281B", text: "•" }); setCell(29, 33, { bg: "#D49B6A" }); setCell(29, 34, { bg: "#C68B59", fg: "#3B281B", text: "•" });
+    setCell(30, 31, { bg: "#FFD1DC", fg: "#FF1E42", text: "●", kind: "rudolph_nose", formula: "=RANDBETWEEN(1,3)" });
+    setCell(30, 32, { bg: "#D49B6A" }); setCell(30, 33, { bg: "#C68B59" }); setCell(30, 34, { bg: "#B57A4A" });
+    setCell(31, 32, { bg: "#E04F5F", fg: "#FFD700", text: "●" }); setCell(31, 33, { bg: "#E04F5F" }); setCell(31, 34, { bg: "#C83E4D" });
+    for (let rc = 32; rc <= 35; rc++) {
+      setCell(32, rc, { bg: "#C68B59" }); setCell(33, rc, { bg: "#B57A4A" });
+    }
+    setCell(32, 35, { bg: "#FFF6E8" });
+    setCell(34, 32, { bg: "#8A5A3B" }); setCell(34, 35, { bg: "#8A5A3B" });
+    setCell(27, 33, { fg: "#E85575", text: "", kind: "reindeer_bub" });
+
+    // Ground decor
+    [[35,8,"·","#B8CFE5"],[35,9,"·","#B8CFE5"],[35,11,"♥","#E87A90"],[34,19,"❄","#9EC5E8"],[35,24,"♥","#E87A90"],[35,29,"❄","#9EC5E8"]].forEach(([r, c, text, fg]) => {
+      setCell(r, c, { fg, text, kind: "decor" });
+    });
+
+    // Pure open sky cells for falling snow
+    const skyCellMap = new Set();
+    for (let r = 3; r <= 27; r++) {
+      for (let c = 1; c <= NUM_COLS; c++) {
+        if (model[`${r},${c}`].kind !== "bg") continue;
+        if (r >= 2 && r <= 6 && c >= 17 && c <= 21) continue;
+        skyCellMap.add(`${r},${c}`);
+      }
+    }
+
+    // Build Table DOM
+    const table = document.getElementById("sheetTable");
+    table.innerHTML = "";
+    const tdMap = {};
+
+    // Auto-hide row/col headers on narrow phones for crisp edge-to-edge fit
+    let showHeaders = window.innerWidth > 820;
+    if (!showHeaders) {
+      table.classList.add("hide-headers");
+      table.classList.remove("show-gridlines");
+    }
+
+    const thead = document.createElement("thead");
+    const trHead = document.createElement("tr");
+    const thCorner = document.createElement("th");
+    thCorner.className = "corner";
+    trHead.appendChild(thCorner);
+    for (let c = 1; c <= NUM_COLS; c++) {
+      const th = document.createElement("th");
+      th.textContent = colLetter(c);
+      trHead.appendChild(th);
+    }
+    thead.appendChild(trHead);
+    table.appendChild(thead);
+
+    const tbody = document.createElement("tbody");
+    for (let r = 1; r <= NUM_ROWS; r++) {
+      const tr = document.createElement("tr");
+      const thRow = document.createElement("th");
+      thRow.className = "row-hdr";
+      thRow.textContent = r;
+      tr.appendChild(thRow);
+
+      for (let c = 1; c <= NUM_COLS; c++) {
+        const m = model[`${r},${c}`];
+        const td = document.createElement("td");
+        td.style.backgroundColor = m.bg;
+        td.style.color = m.fg;
+        td.textContent = m.text;
+        if (m.kind === "star_core") td.classList.add("star-core");
+        if (m.kind === "star_ray") td.classList.add("star-ray");
+        if (m.kind === "gift") td.classList.add("gift-cell");
+
+        td.addEventListener("click", (e) => {
+          selectCell(td, `${colLetter(c)}${r}`, m.formula || '""');
+          if (m.kind === "gift") {
+            spawnHearts(e.clientX, e.clientY, 6);
+            drawGacha();
+          }
+        });
+        tdMap[`${r},${c}`] = td;
+        tr.appendChild(td);
+      }
+      tbody.appendChild(tr);
+    }
+    table.appendChild(tbody);
+
+    let selectedTd = null;
+    function selectCell(td, ref, formula) {
+      if (selectedTd) selectedTd.classList.remove("selected");
+      selectedTd = td;
+      td.classList.add("selected");
+      document.getElementById("nameBox").textContent = ref;
+      document.getElementById("formulaText").textContent = formula;
+    }
+
+    function spawnHearts(x, y, count = 6) {
+      const syms = ["♥", "✦", "❄", "💖"];
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement("div");
+        el.className = "float-heart";
+        el.textContent = syms[i % syms.length];
+        el.style.left = (x + (Math.random() - 0.5) * 70) + "px";
+        el.style.top = (y + (Math.random() - 0.5) * 20) + "px";
+        el.style.animationDelay = (i * 0.06) + "s";
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1500);
+      }
+    }
+
+    // Blind Box & Wishing Well Interactive Cards
+    const gachaList = [
+      "🎁 今日盲盒：【随时召唤奶茶券 ×1】无期限生效 ♥",
+      "🎁 今日盲盒：【冬日暖手拥抱券 ×1】立刻找我兑现 ♥",
+      "🎁 今日盲盒：【京京专属大餐券 ×1】你点单我买单 ♥",
+      "🎁 今日盲盒：【免生气特权卡 ×1】永远无条件偏爱你 ♥",
+      "🎁 今日盲盒：【浪漫冬日电影券 ×1】爆米花管够 ♥",
+      "🎁 今日盲盒：【温柔夸夸 100 句 ×1】今日份甜度超标 ♥",
+      "🎁 今日盲盒：【隐藏圣诞惊喜券 ×1】快找我领取礼物 ♥",
+      "🎁 今日盲盒：【100% 心动认证】京京是全世界最可爱的小朋友 ♥"
+    ];
+    const wishList = [
+      "🌠 圣诞许愿签：今年一定顺顺利利，好运连连 ✦",
+      "🌠 圣诞许愿签：暴富 + 变美双丰收，快乐翻倍 ✦",
+      "🌠 圣诞许愿签：每天都能睡到自然醒，烦恼退散 ✦",
+      "🌠 圣诞许愿签：吃不胖体质永久生效，甜食管够 ✦",
+      "🌠 圣诞许愿签：所有小委屈统统融化在冬雪里 ✦",
+      "🌠 圣诞许愿签：和最爱的人看遍四季温柔风景 ✦"
+    ];
+
+    const cardGacha = document.getElementById("cardGacha");
+    const cardHeart = document.getElementById("cardHeart");
+    const cardWish = document.getElementById("cardWish");
+    const footerPanel = document.getElementById("footerPanel");
+    const secretInput = document.getElementById("secretInput");
+
+    // =========================================================================
+    // User-Customizable Config (supports URL params ?fw=...&code=...&msg=...)
+    // =========================================================================
+    const DEFAULT_CFG = {
+      fw: "京京我爱你",
+      code: "520",
+      msg: "✨ 520 暗号解锁！京京，今年圣诞和以后每个冬天，我都想和你一起过 ♥"
+    };
+    const urlParams = new URLSearchParams(window.location.search);
+    const appCfg = {
+      fw: (urlParams.get("fw") || DEFAULT_CFG.fw).trim().slice(0, 5) || DEFAULT_CFG.fw,
+      code: (urlParams.get("code") || DEFAULT_CFG.code).trim().slice(0, 8) || DEFAULT_CFG.code,
+      msg: (urlParams.get("msg") || DEFAULT_CFG.msg).trim().slice(0, 80) || DEFAULT_CFG.msg
+    };
+
+    const secretLabel = document.getElementById("secretLabel");
+    function syncSecretLabel() {
+      secretLabel.textContent = `🔐 隐藏暗号（输 ${appCfg.code} 解锁）`;
+    }
+    syncSecretLabel();
+
+    let unlocked520 = false;
+
+    function drawGacha() {
+      if (unlocked520) return;
+      cardGacha.textContent = gachaList[Math.floor(Math.random() * gachaList.length)];
+      cardHeart.textContent = `💘 心动指数：${99 + Math.floor(Math.random() * 2)}%  ♥♥♥`;
+    }
+
+    cardGacha.addEventListener("click", (e) => {
+      if (!unlocked520) drawGacha();
+      spawnHearts(e.clientX, e.clientY, 5);
+    });
+
+    cardWish.addEventListener("click", (e) => {
+      cardWish.textContent = wishList[Math.floor(Math.random() * wishList.length)];
+      spawnHearts(e.clientX, e.clientY, 3);
+    });
+
+    function checkSecretPasscode() {
+      const val = secretInput.value.trim();
+      if (val && val === appCfg.code) {
+        if (!unlocked520) {
+          unlocked520 = true;
+          footerPanel.classList.add("unlocked");
+          cardGacha.textContent = appCfg.msg;
+          cardHeart.textContent = `💘 超级心动：${appCfg.code}% ♥♥♥♥♥`;
+          const rect = cardGacha.getBoundingClientRect();
+          spawnHearts(rect.left + rect.width / 2, rect.top, 12);
+          document.getElementById("nameBox").textContent = "AE41";
+          document.getElementById("formulaText").textContent = `=IF($AE$41="${appCfg.code}","✨ 双烟花告白模式已解锁！")`;
+        } else {
+          cardGacha.textContent = appCfg.msg;
+          cardHeart.textContent = `💘 超级心动：${appCfg.code}% ♥♥♥♥♥`;
+        }
+      } else if (unlocked520) {
+        unlocked520 = false;
+        footerPanel.classList.remove("unlocked");
+        drawGacha();
+      }
+    }
+    secretInput.addEventListener("input", checkSecretPasscode);
+
+    // Palettes
+    const lightStyles = [
+      { fg: "#E69B00", bg: "#FFF2BF", glow: "0 0 8px rgba(245,180,0,0.75)" },
+      { fg: "#D48806", bg: "#FFF8DC", glow: "0 0 8px rgba(235,190,60,0.75)" },
+      { fg: "#E85575", bg: "#FFE0E8", glow: "0 0 8px rgba(232,85,117,0.7)" },
+      { fg: "#F07C4A", bg: "#FFE8D6", glow: "0 0 8px rgba(240,124,74,0.7)" },
+      { fg: "#389CE6", bg: "#DCF0FF", glow: "0 0 8px rgba(56,156,230,0.7)" },
+      { fg: "#FFFFFF", bg: "#E6C27A", glow: "0 0 10px rgba(255,255,255,0.95)" }
+    ];
+    const starStyles = [
+      { fg: "#E69500", bg: "#FFEBA8", glow: "0 0 10px rgba(245,180,0,0.85)" },
+      { fg: "#FFFDF0", bg: "#F5C451", glow: "0 0 12px rgba(255,245,190,0.95)" },
+      { fg: "#E87A90", bg: "#FFE6EC", glow: "0 0 10px rgba(232,122,144,0.8)" },
+      { fg: "#D49B35", bg: "#FFF6D6", glow: "0 0 8px rgba(230,185,80,0.7)" }
+    ];
+
+    // Falling Snowflakes
+    const flakes = [];
+    const flakeColors = ["#FFFFFF", "#FFF5CC", "#7BB8EB", "#F59BB3"];
+    for (let i = 0; i < 30; i++) {
+      flakes.push({
+        r: Math.floor(Math.random() * 24) + 3,
+        c: Math.floor(Math.random() * NUM_COLS) + 1,
+        sym: i % 3 === 0 ? "✦" : "❄",
+        color: flakeColors[i % flakeColors.length],
+        speed: (i % 3 === 0) ? 2 : 1,
+        tick: Math.floor(Math.random() * 3)
+      });
+    }
+
+    // Firework Engine (dynamically uses appCfg.fw, 1..5 chars centered cleanly!)
+    function getFwChars() {
+      return Array.from(appCfg.fw);
+    }
+    function getFwColsForSpot(spot, len) {
+      const start = Math.round(spot.launchCol - (len - 1));
+      const arr = [];
+      for (let i = 0; i < len; i++) arr.push(start + i * 2);
+      return arr;
+    }
+    const fwThemes = [
+      { fg: "#C83254", bg: "#FFE0E9", glow: "0 0 10px rgba(232,75,115,0.85)" },
+      { fg: "#D97706", bg: "#FFF1BF", glow: "0 0 10px rgba(245,175,0,0.85)" },
+      { fg: "#DB2777", bg: "#FCE1F2", glow: "0 0 10px rgba(235,70,155,0.85)" },
+      { fg: "#E11D48", bg: "#FFE4E6", glow: "0 0 10px rgba(244,63,94,0.9)" },
+      { fg: "#B45309", bg: "#FEF3C7", glow: "0 0 10px rgba(245,158,11,0.85)" }
+    ];
+    const fwSparkPalette = [
+      { fg: "#F59E0B", bg: "#FEF3C7" },
+      { fg: "#EC4899", bg: "#FCE7F3" },
+      { fg: "#FFFFFF", bg: "#FDE68A" },
+      { fg: "#38BDF8", bg: "#E0F2FE" }
+    ];
+    const fwSpots = [
+      { r: 11, cols: [25, 27, 29, 31, 33], launchCol: 29, startRow: 20 },
+      { r: 13, cols: [3, 5, 7, 9, 11],     launchCol: 7,  startRow: 19 }
+    ];
+
+    let playing = true;
+    let step = 0;
+    let fastTick = 0;
+    let activeFw = null;
+    let fwSpotIdx = 0;
+    let fwCooldown = 1;
+    let fwPaintedKeys = new Set();
+    let sleighCol = 6;
+
+    function restoreCellBase(key) {
+      const td = tdMap[key];
+      const m = model[key];
+      if (!td || !m) return;
+      td.classList.remove("fw-char", "fw-spark");
+      td.style.backgroundColor = m.baseBg || m.bg;
+      td.style.color = m.fg;
+      td.style.textShadow = "none";
+      td.textContent = m.text;
+    }
+
+    function paintFwCell(r, c, text, fg, bg, glow, cls) {
+      const key = `${r},${c}`;
+      const td = tdMap[key];
+      if (!td) return;
+      td.textContent = text;
+      td.style.color = fg;
+      td.style.backgroundColor = bg;
+      td.style.textShadow = glow || "none";
+      td.classList.remove("fw-char", "fw-spark");
+      if (cls) td.classList.add(cls);
+      fwPaintedKeys.add(key);
+    }
+
+    function launchFirework() {
+      const spot = fwSpots[fwSpotIdx % fwSpots.length];
+      fwSpotIdx = (fwSpotIdx + 1) % fwSpots.length;
+      activeFw = { spot, age: 0, maxAge: 32 };
+      fwCooldown = 8;
+    }
+
+    function paintStaticBloom(spot, age) {
+      const chars = getFwChars();
+      const cols = getFwColsForSpot(spot, chars.length);
+      const { r: targetR, launchCol } = spot;
+      for (let i = 0; i < chars.length; i++) {
+        const th = fwThemes[i % fwThemes.length];
+        const bg = ((age + i) % 4 === 0) ? "#FFFFFF" : th.bg;
+        paintFwCell(targetR, cols[i], chars[i], th.fg, bg, th.glow, "fw-char");
+      }
+      const aura = [[-2,0],[-1,-3],[-1,3],[1,-3],[1,3],[2,0]];
+      aura.forEach(([dr, dc], i) => {
+        if ((age + i) % 2 === 0) {
+          const sp = fwSparkPalette[(i + age) % fwSparkPalette.length];
+          paintFwCell(targetR + dr, launchCol + dc, i === 0 ? "♥" : "✦", sp.fg, sp.bg, "0 0 8px rgba(255,210,140,0.8)", "fw-spark");
+        }
+      });
+    }
+
+    function renderFireworkTick() {
+      fwPaintedKeys.forEach((key) => restoreCellBase(key));
+      fwPaintedKeys.clear();
+
+      // Special 520 mode: BOTH Left & Right "京京我爱你" fireworks bloom together!
+      if (unlocked520) {
+        paintStaticBloom(fwSpots[0], fastTick);
+        paintStaticBloom(fwSpots[1], fastTick + 2);
+        return;
+      }
+
+      if (!activeFw) {
+        fwCooldown--;
+        if (fwCooldown <= 0) launchFirework();
+        return;
+      }
+
+      const fw = activeFw;
+      const chars = getFwChars();
+      const cols = getFwColsForSpot(fw.spot, chars.length);
+      const { r: targetR, launchCol, startRow } = fw.spot;
+      const age = fw.age;
+
+      if (age <= 5) {
+        const curR = Math.round(startRow - (startRow - targetR) * (age / 5));
+        paintFwCell(curR, launchCol, "✦", "#FFFFFF", "#F5B700", "0 0 10px #F5B700", "fw-spark");
+        if (curR + 1 <= startRow) paintFwCell(curR + 1, launchCol, "·", "#F472B6", "#FCE7F3", "none", "fw-spark");
+      } else if (age <= 9) {
+        const rad = age - 5;
+        [[-1,0],[1,0],[0,-2],[0,2],[-1,-2],[-1,2],[1,-2],[1,2]].forEach(([dr, dc], i) => {
+          const br = targetR + Math.round(dr * rad * 0.65);
+          const bc = launchCol + Math.round(dc * rad * 0.9);
+          if (br >= 3 && br <= 18 && bc >= 1 && bc <= NUM_COLS) {
+            const sc = fwSparkPalette[(i + age) % fwSparkPalette.length];
+            paintFwCell(br, bc, (i % 3 === 0) ? "♥" : "✦", sc.fg, sc.bg, "0 0 8px rgba(255,210,140,0.8)", "fw-spark");
+          }
+        });
+      } else if (age <= 25) {
+        const revealCount = Math.min(chars.length, age - 9);
+        for (let i = 0; i < revealCount; i++) {
+          const th = fwThemes[i % fwThemes.length];
+          const bg = ((age + i) % 4 === 0) ? "#FFFFFF" : th.bg;
+          paintFwCell(targetR, cols[i], chars[i], th.fg, bg, th.glow, "fw-char");
+        }
+        [[-2,0],[-1,-3],[-1,3],[1,-3],[1,3],[2,0]].forEach(([dr, dc], i) => {
+          if ((age + i) % 3 !== 0) {
+            const sp = fwSparkPalette[(i + age) % fwSparkPalette.length];
+            paintFwCell(targetR + dr, launchCol + dc, i === 0 ? "♥" : "✦", sp.fg, sp.bg, "0 0 8px rgba(255,210,140,0.75)", "fw-spark");
+          }
+        });
+      } else {
+        const fade = age - 25;
+        const drift = Math.floor(fade / 2);
+        cols.forEach((col, i) => {
+          if (fade <= 3 || (i + fade) % 2 === 0) {
+            const sp = fwSparkPalette[(i + fade) % fwSparkPalette.length];
+            paintFwCell(targetR + drift, col, fade <= 2 ? "✦" : "·", sp.fg, sp.bg, "none", "fw-spark");
+          }
+        });
+      }
+
+      fw.age++;
+      if (fw.age > fw.maxAge) activeFw = null;
+    }
+
+    function renderSceneTick() {
+      step++;
+
+      // 1. Top Star
+      starList.forEach((st, idx) => {
+        const td = tdMap[`${st.r},${st.c}`];
+        const s = starStyles[(step + idx) % starStyles.length];
+        td.style.backgroundColor = s.bg;
+        td.style.color = s.fg;
+        td.style.textShadow = s.glow;
+      });
+
+      // 2. Fairy Lights
+      lightList.forEach((lt, idx) => {
+        const td = tdMap[`${lt.r},${lt.c}`];
+        const rVal = Math.floor(Math.random() * 10);
+        if (rVal < 7) {
+          const st = lightStyles[(rVal + idx) % lightStyles.length];
+          td.style.backgroundColor = st.bg;
+          td.style.color = st.fg;
+          td.style.textShadow = st.glow;
+          td.classList.add("light-on");
+        } else {
+          td.style.backgroundColor = lt.baseBg;
+          td.style.color = "#A6C2C0";
+          td.style.textShadow = "none";
+          td.classList.remove("light-on");
+        }
+      });
+
+      // 3. Flying Santa Sleigh across Row 2
+      for (let c = 1; c <= NUM_COLS; c++) {
+        const td = tdMap[`2,${c}`];
+        td.textContent = "";
+        td.style.color = "#C5DAF0";
+      }
+      sleighCol = (sleighCol >= NUM_COLS - 2) ? 2 : sleighCol + 1;
+      const sleighParts = [[0,"·"],[1,"✦"],[2,"🛷"],[3,"🦌"]];
+      sleighParts.forEach(([dc, sym]) => {
+        const sc = sleighCol + dc;
+        if (sc >= 1 && sc <= NUM_COLS) {
+          const td = tdMap[`2,${sc}`];
+          td.textContent = sym;
+          td.style.color = "#B87333";
+        }
+      });
+
+      // 4. Blinking Snowman, Rudolph Nose, Cabin Window, Streetlamp & Chimney Smoke
+      const blink = (step % 6 === 0);
+      tdMap["29,4"].textContent = blink ? "-" : "•";
+      tdMap["29,5"].textContent = blink ? "-" : "•";
+      tdMap["28,7"].textContent = (unlocked520 || step % 4 < 3) ? "♥" : "❄";
+      tdMap["27,33"].textContent = unlocked520 ? "♥" : "";
+
+      const noseBright = (step % 2 === 0);
+      tdMap["30,31"].style.backgroundColor = noseBright ? "#FFD1DC" : "#FFE8ED";
+      tdMap["30,31"].style.color = noseBright ? "#FF1E42" : "#FF6B81";
+      tdMap["30,31"].style.textShadow = noseBright ? "0 0 8px rgba(255,30,66,0.8)" : "none";
+
+      const warmFlicker = (step % 2 === 0);
+      tdMap["22,33"].style.backgroundColor = warmFlicker ? "#FFF0B3" : "#FFE082";
+      tdMap["22,8"].style.backgroundColor = warmFlicker ? "#FFF0B3" : "#FFE082";
+      tdMap["22,8"].style.textShadow = warmFlicker ? "0 0 8px rgba(245,158,11,0.85)" : "none";
+
+      tdMap["18,35"].textContent = (step % 2 === 0) ? "°" : "·";
+      tdMap["17,35"].textContent = (step % 3 === 0) ? "°" : ((step % 3 === 1) ? "·" : "");
+      tdMap["16,36"].textContent = (step % 3 === 1) ? "°" : ((step % 3 === 2) ? "·" : "");
+
+      // 5. Falling Snowflakes
+      skyCellMap.forEach((key) => {
+        const td = tdMap[key];
+        const m = model[key];
+        td.textContent = "";
+        td.style.color = m.bg;
+        td.style.textShadow = "none";
+      });
+      flakes.forEach((f) => {
+        f.tick++;
+        if (f.tick >= f.speed) {
+          f.tick = 0;
+          f.r++;
+          if (step % 4 === 0) {
+            f.c += (Math.random() < 0.5 ? 1 : -1);
+            if (f.c < 1) f.c = NUM_COLS;
+            if (f.c > NUM_COLS) f.c = 1;
+          }
+          if (f.r > 27) {
+            f.r = 3;
+            f.c = Math.floor(Math.random() * NUM_COLS) + 1;
+          }
+        }
+        const key = `${f.r},${f.c}`;
+        if (skyCellMap.has(key)) {
+          const td = tdMap[key];
+          td.textContent = f.sym;
+          td.style.color = f.color;
+          td.style.textShadow = f.color === "#FFFFFF" ? "0 0 6px rgba(255,255,255,0.9)" : "none";
+        }
+      });
+    }
+
+    function renderFrame() {
+      if (fastTick % 3 === 0) renderSceneTick();
+      renderFireworkTick();
+      fastTick++;
+    }
+
+    renderFrame();
+    setInterval(() => { if (playing) renderFrame(); }, 165);
+
+    // Toolbar Controls
+    const btnPlay = document.getElementById("btnPlay");
+    const statusPill = document.getElementById("statusPill");
+    const statusText = document.getElementById("statusText");
+    btnPlay.addEventListener("click", () => {
+      playing = !playing;
+      btnPlay.textContent = playing ? "⏸ 暂停" : "▶ 播放";
+      btnPlay.classList.toggle("active", playing);
+      statusPill.classList.toggle("paused", !playing);
+      statusText.textContent = playing ? "自动播放中" : "已暂停";
+    });
+
+    document.getElementById("btnFirework").addEventListener("click", () => {
+      launchFirework();
+      if (!playing) {
+        playing = true;
+        btnPlay.textContent = "⏸ 暂停";
+        btnPlay.classList.add("active");
+        statusPill.classList.remove("paused");
+        statusText.textContent = "自动播放中";
+      }
+      renderFireworkTick();
+    });
+
+    document.getElementById("btnHeaders").addEventListener("click", () => {
+      showHeaders = !showHeaders;
+      table.classList.toggle("hide-headers", !showHeaders);
+      table.classList.toggle("show-gridlines", showHeaders);
+    });
+
+    // Customize Modal & Shareable Link Generator
+    const customModal = document.getElementById("customModal");
+    const cfgFwText = document.getElementById("cfgFwText");
+    const cfgCode = document.getElementById("cfgCode");
+    const cfgMsg = document.getElementById("cfgMsg");
+    const toast = document.getElementById("toast");
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    function openCustomModal() {
+      cfgFwText.value = appCfg.fw;
+      cfgCode.value = appCfg.code;
+      cfgMsg.value = appCfg.msg;
+      customModal.classList.add("open");
+    }
+
+    function applyConfigFromModal() {
+      appCfg.fw = (cfgFwText.value.trim().slice(0, 5)) || DEFAULT_CFG.fw;
+      appCfg.code = (cfgCode.value.trim().slice(0, 8)) || DEFAULT_CFG.code;
+      appCfg.msg = (cfgMsg.value.trim().slice(0, 80)) || DEFAULT_CFG.msg;
+      syncSecretLabel();
+      checkSecretPasscode();
+      launchFirework();
+      renderFireworkTick();
+      // Update URL bar silently when hosted on http/https
+      if (location.protocol.startsWith("http")) {
+        const u = new URL(location.href);
+        u.searchParams.set("fw", appCfg.fw);
+        u.searchParams.set("code", appCfg.code);
+        u.searchParams.set("msg", appCfg.msg);
+        history.replaceState(null, "", u.toString());
+      }
+    }
+
+    document.getElementById("btnCustomize").addEventListener("click", openCustomModal);
+    document.getElementById("btnCloseModal").addEventListener("click", () => customModal.classList.remove("open"));
+    customModal.addEventListener("click", (e) => {
+      if (e.target === customModal) customModal.classList.remove("open");
+    });
+
+    document.getElementById("btnApplyCfg").addEventListener("click", () => {
+      applyConfigFromModal();
+      customModal.classList.remove("open");
+      showToast("✨ 已切换为你的专属烟花与暗号！");
+    });
+
+    document.getElementById("btnCopyShare").addEventListener("click", async () => {
+      applyConfigFromModal();
+      if (!location.protocol.startsWith("http")) {
+        showToast("💡 上传到网址后即可复制专属分享链接，本地请点下方导出网页");
+        return;
+      }
+      const shareUrl = location.href;
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        showToast("🔗 专属链接已复制！快发朋友圈或发给 TA 吧");
+      } catch {
+        prompt("长按全选复制你的专属链接：", shareUrl);
+      }
+      customModal.classList.remove("open");
+    });
+
+    document.getElementById("btnDownloadHtml").addEventListener("click", () => {
+      applyConfigFromModal();
+      customModal.classList.remove("open");
+      const esc = (s) => s.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+      let src = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      src = src.replace(
+        /const DEFAULT_CFG = \{[\s\S]*?\};/,
+        `const DEFAULT_CFG = {\n      fw: "${esc(appCfg.fw)}",\n      code: "${esc(appCfg.code)}",\n      msg: "${esc(appCfg.msg)}"\n    };`
+      );
+      const blob = new Blob([src], { type: "text/html;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `圣诞树_${appCfg.fw}.html`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast("💾 已导出你的专属圣诞树网页！");
+    });
+
+    // Offline Music Box
+    let audioCtx = null, musicPlaying = false, musicTimer = null, noteIdx = 0;
+    const melody = [
+      [392.00, 350], [523.25, 350], [523.25, 175], [587.33, 175], [523.25, 175], [493.88, 175],
+      [440.00, 350], [440.00, 350], [440.00, 350], [587.33, 350], [587.33, 175], [659.25, 175],
+      [587.33, 175], [523.25, 175], [493.88, 350], [392.00, 350], [392.00, 350], [659.25, 350],
+      [659.25, 175], [698.46, 175], [659.25, 175], [587.33, 175], [523.25, 350], [440.00, 350],
+      [392.00, 175], [392.00, 175], [440.00, 350], [587.33, 350], [493.88, 350], [523.25, 700]
+    ];
+    function playBell(freq, durMs) {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.11, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + durMs / 1000 + 0.35);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + durMs / 1000 + 0.4);
+    }
+    function nextNote() {
+      if (!musicPlaying) return;
+      const [f, d] = melody[noteIdx];
+      playBell(f, d);
+      noteIdx = (noteIdx + 1) % melody.length;
+      musicTimer = setTimeout(nextNote, d);
+    }
+    const btnMusic = document.getElementById("btnMusic");
+    btnMusic.addEventListener("click", () => {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      musicPlaying = !musicPlaying;
+      btnMusic.classList.toggle("active", musicPlaying);
+      btnMusic.textContent = musicPlaying ? "🔊 静音" : "🎵 八音盒";
+      if (musicPlaying) nextNote();
+      else clearTimeout(musicTimer);
+    });
+  </script>
+</body>
+</html>
